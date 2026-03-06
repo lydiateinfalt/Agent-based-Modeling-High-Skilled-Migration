@@ -213,11 +213,15 @@ end
 
 to update-wage-field
   ask patches [
-    let employed-neighbors count (workers-on neighbors) with [employed?]
-    let employed-here count workers-here with [employed?]
-    let total-local-employed (employed-neighbors + employed-here)
-
-    set local-density (total-local-employed / 9)
+    ;;let employed-neighbors count (workers-on neighbors) with [employed?]
+    ;;let employed-here count workers-here with [employed?]
+    ;;let total-local-employed (employed-neighbors + employed-here)
+    ;;set local-density (total-local-employed / 9)
+    
+    ;; LNT local-density based on number of employed agents on patch. 
+    ;; More than one agent allowed on patch
+    let total-local-employed count workers-here with [employed?]
+    set local-density total-local-employed
 
     ifelse local-density > 0 [
       let l local-density
@@ -261,9 +265,12 @@ to move-ABP
     rt random 360
     let random-target patch-ahead 1
     if (random-target != nobody) [
-      if not any? workers-on random-target [
+      ;; LNT removing restriction of only one agent per patch
+      ;; LNT added tweak-position
+      ;;if not any? workers-on random-target [
         move-to random-target
-      ]
+        tweak-position
+        
     ]
     stop
   ]
@@ -277,13 +284,15 @@ to move-ABP
   ifelse ([wage] of target-patch > wage) [
     face target-patch
     move-to target-patch
+    tweak-position
   ] [
-    ;; Random walk if blocked
+    ;; Random walk if no better wage is found
     rt random 360
     let random-target patch-ahead 1
     if (random-target != nobody) [
       if not any? workers-on random-target [
         move-to random-target 
+        tweak-position
       ]
     ]
   ]
@@ -299,12 +308,13 @@ to move-ACF
 
   if decision-value > decision-threshold [
     face target-patch
-    
-    ifelse not any? workers-on target-patch [
+    ;; LNT remove restriction of one agent per patch
+    ;;ifelse not any? workers-on target-patch [
       move-to target-patch
+      tweak-position
     ] 
 
-    [
+    
       ;; Noise if blocked
       rt random 360
       let random-target patch-ahead 1
@@ -313,8 +323,8 @@ to move-ACF
           move-to random-target
         ]
       ]
-    ]
-  ]
+    
+  
 end
 
 ;; -----------------------------------------------------------------------------
@@ -454,6 +464,11 @@ to assign-color
   ifelse employed?
     [ set color yellow ]
     [ set color cyan ]
+end
+
+to tweak-position
+  set xcor xcor + random-float 0.5 - 0.25
+  set ycor ycor + random-float 0.5 - 0.25
 end]]></code>
   <widgets>
     <view x="748" wrappingAllowedX="true" y="10" frameRate="30.0" minPycor="-16" height="564" showTickCounter="true" patchSize="16.97" fontSize="10" wrappingAllowedY="true" width="564" tickCounterLabel="ticks" maxPycor="16" updateMode="0" maxPxcor="16" minPxcor="-16"></view>
